@@ -10,7 +10,7 @@ import { useSectionScroll } from '../model/useSectionScroll'
 export default function ScrollTiltFrame({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   const reduce = useLandingReducedMotion()
-  const progress = useSpring(useSectionScroll(ref, ['start end', 'start 0.25']), { stiffness: 90, damping: 24 })
+  const progress = useSpring(useSectionScroll(ref, ['start end', 'start 0.45']), { stiffness: 90, damping: 24 })
   const rotateX = useTransform(progress, [0, 1], [14, 0])
   const scale = useTransform(progress, [0, 1], [0.94, 1])
   const y = useTransform(progress, [0, 1], [32, 0])
@@ -23,7 +23,7 @@ export default function ScrollTiltFrame({ children }: { children: ReactNode }) {
         style={reduce ? undefined : { opacity: glow }}
         className="pointer-events-none absolute -inset-x-3 md:-inset-x-10 -top-10 bottom-1/3 -z-10 bg-[radial-gradient(ellipse_at_center,oklch(0.55_0.22_262/45%),transparent_70%)] blur-2xl"
       />
-      <m.div style={reduce ? undefined : { rotateX, scale, y }} className="origin-top will-change-transform">
+      <m.div style={reduce ? undefined : { rotateX, scale, y }} className="origin-top">
         {children}
       </m.div>
     </div>

@@ -1,0 +1,358 @@
+.timer-preview {
+  container-type: inline-size;
+  --tp-panel: #fbfdff;
+  --tp-field: #f1f6ff;
+  --tp-ink: #102341;
+  --tp-soft: #4c617c;
+  --tp-line: #d6e1ef;
+  --tp-accent: #1d5ad4;
+  --tp-wash: color-mix(in srgb, var(--tp-accent) 11%, var(--tp-panel));
+  --tp-rail: clamp(156px, 17cqw, 224px);
+  color: var(--tp-ink);
+  background: var(--tp-panel);
+  border: 1px solid var(--tp-line);
+  border-radius: 18px;
+  box-shadow: 0 22px 48px -24px #12295140;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+
+  &[data-accent='teal'] {
+    --tp-accent: #00776f;
+  }
+  &[data-accent='violet'] {
+    --tp-accent: #7840c9;
+  }
+
+  .dark & {
+    --tp-panel: #101b30;
+    --tp-field: #081123;
+    --tp-ink: #f0f6ff;
+    --tp-soft: #abbdd8;
+    --tp-line: #253751;
+    --tp-accent: #74acff;
+    &[data-accent='teal'] {
+      --tp-accent: #48ddc6;
+    }
+    &[data-accent='violet'] {
+      --tp-accent: #c3a1ff;
+    }
+  }
+
+  & button {
+    color: inherit;
+    background: transparent;
+    padding: 0;
+    font: inherit;
+    border: 1px solid transparent;
+    cursor: pointer;
+    border-radius: 100px;
+    min-width: 40px;
+    min-height: 40px;
+    justify-content: center;
+    gap: 7px;
+    &:hover {
+      background: var(--tp-field);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tp-accent);
+      outline-offset: 1px;
+    }
+    &[aria-pressed] {
+      padding: 4px 12px 4px 5px;
+    }
+    &[aria-pressed='true'] {
+      background: var(--tp-wash);
+      color: var(--tp-accent);
+      border-color: color-mix(in srgb, var(--tp-accent) 44%, transparent);
+    }
+    & img {
+      border-radius: 50%;
+    }
+  }
+
+  & :is(.tp-toolbar, .tp-brand, .tp-event, .tp-profiles, button, .tp-item, .tp-heading, .tp-model) {
+    display: flex;
+    align-items: center;
+  }
+  & :is(.tp-brand, .tp-event, .tp-item, .tp-heading, .tp-model) {
+    gap: 10px;
+  }
+  & :is(.tp-event, .tp-heading) svg {
+    color: var(--tp-accent);
+  }
+  & .tp-toolbar {
+    border-bottom: 1px solid var(--tp-line);
+    padding-right: clamp(7px, 1.4cqw, 20px);
+    height: clamp(60px, 5.6cqw, 72px);
+    font-weight: 600;
+  }
+  & .tp-brand {
+    width: var(--tp-rail);
+    box-sizing: border-box;
+    padding-left: 1.6cqw;
+    letter-spacing: -0.04em;
+    font-family: var(--font-chakra, inherit);
+    & div {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      background: var(--tp-wash);
+      clip-path: polygon(0 0, 75% 0, 100% 25%, 100% 100%, 25% 100%, 0 75%);
+    }
+    & svg {
+      width: 20px;
+      height: 20px;
+    }
+    & path {
+      fill: var(--tp-ink);
+    }
+    & path:first-child {
+      fill: var(--tp-accent);
+    }
+  }
+  & .tp-event {
+    border-left: 1px solid var(--tp-line);
+    padding: 4px 1.8cqw;
+    font-size: 16px;
+  }
+  & .tp-profiles {
+    margin-left: auto;
+    gap: 5px;
+    color: var(--tp-soft);
+  }
+  & .tp-body {
+    display: grid;
+    grid-template-columns: var(--tp-rail) minmax(0, 1fr) clamp(230px, 23cqw, 300px);
+    min-height: clamp(458px, 43cqw, 550px);
+  }
+  & .tp-menu {
+    border-right: 1px solid var(--tp-line);
+    padding: 2cqw 1cqw;
+    display: grid;
+    align-content: space-between;
+    gap: 14px;
+  }
+  & .tp-caption {
+    color: var(--tp-soft);
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.095em;
+    text-transform: uppercase;
+  }
+  & .tp-menu .tp-caption {
+    padding: 0 0.85cqw 8px;
+    overflow-wrap: anywhere;
+  }
+  & .tp-item {
+    color: var(--tp-soft);
+    padding: clamp(7px, 0.72cqw, 11px) 0.85cqw;
+    font-size: clamp(13px, 1.18cqw, 16px);
+    & svg {
+      flex: none;
+    }
+    & span {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    &[data-active='true'] {
+      color: var(--tp-accent);
+      background: var(--tp-wash);
+      font-weight: 600;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
+    }
+  }
+
+  & .tp-stage {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: clamp(18px, 2.2cqw, 28px);
+    background:
+      radial-gradient(ellipse at 50% 43%, color-mix(in srgb, var(--tp-accent) 16%, transparent), transparent 63%),
+      var(--tp-field);
+    text-align: center;
+    gap: 16px;
+  }
+  & .tp-scramble {
+    font-size: clamp(14px, 1.48cqw, 20px);
+    font-weight: 550;
+    word-spacing: 0.22em;
+    line-height: 1.55;
+    text-wrap: balance;
+    max-width: 32ch;
+    & .tp-caption {
+      margin-bottom: 5px;
+    }
+  }
+  & .tp-result {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+  }
+  & .tp-cube {
+    width: clamp(106px, 12cqw, 162px);
+    filter: drop-shadow(0 12px 10px #0d25522b);
+  }
+  & .tp-time {
+    font-size: clamp(72px, 7.8cqw, 105px);
+    font-weight: 650;
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+    & span {
+      font-size: 0.74em;
+      letter-spacing: -0.02em;
+      color: var(--tp-accent);
+    }
+  }
+  & .tp-model {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--tp-soft);
+  }
+  & .tp-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: min(100%, 392px);
+    & div + div {
+      border-left: 1px solid var(--tp-line);
+    }
+    & span {
+      display: block;
+      color: var(--tp-soft);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+    & strong {
+      display: block;
+      font-size: clamp(18px, 2cqw, 26px);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+    }
+  }
+  & .tp-history {
+    display: grid;
+    align-content: space-evenly;
+    border-left: 1px solid var(--tp-line);
+    padding: 1.5cqw;
+    gap: 10px;
+  }
+  & .tp-heading {
+    font-weight: 600;
+    font-size: clamp(14px, 1.3cqw, 18px);
+    & span {
+      margin-left: auto;
+      font-size: 13px;
+      color: var(--tp-soft);
+    }
+  }
+  & .tp-plot {
+    width: 100%;
+    color: var(--tp-accent);
+  }
+  & table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: clamp(13px, 1.18cqw, 16px);
+    text-align: right;
+    color: var(--tp-soft);
+  }
+  & :is(th, td) {
+    border-top: 1px solid var(--tp-line);
+    padding: clamp(8px, 1cqw, 14px) 3px;
+    &:first-child {
+      text-align: left;
+    }
+  }
+  & th {
+    font-weight: 500;
+    font-size: 12px;
+  }
+  & td:nth-child(2) {
+    font-weight: 600;
+    color: var(--tp-ink);
+  }
+  & tbody tr:first-child td {
+    background: var(--tp-wash);
+    color: var(--tp-accent);
+  }
+}
+
+@container (max-width: 870px) {
+  .timer-preview .tp-event .tp-caption {
+    display: none;
+  }
+  .timer-preview .tp-body {
+    grid-template-columns: minmax(0, 1fr) 220px;
+  }
+  .timer-preview .tp-menu {
+    display: none;
+  }
+  .timer-preview .tp-history {
+    padding: 14px;
+  }
+}
+@container (max-width: 660px) {
+  .timer-preview .tp-body {
+    display: block;
+    min-height: 0;
+  }
+  .timer-preview .tp-history {
+    display: none;
+  }
+  .timer-preview .tp-stage {
+    gap: 24px;
+  }
+  .timer-preview .tp-brand {
+    width: auto;
+    padding: 0 12px;
+  }
+  .timer-preview .tp-brand strong {
+    display: none;
+  }
+  .timer-preview .tp-event {
+    padding: 4px 12px;
+  }
+  .timer-preview .tp-profiles {
+    gap: 2px;
+  }
+  .timer-preview button[aria-pressed] {
+    padding: 4px;
+  }
+  .timer-preview button[aria-pressed='true'] {
+    padding-right: 10px;
+  }
+  .timer-preview button[aria-pressed='false'] span {
+    display: none;
+  }
+}
+@container (max-width: 360px) {
+  .timer-preview .tp-event {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .timer-preview .tp-result {
+    animation: tp-arrive 0.42s ease-out;
+  }
+  .timer-preview .tp-plot polyline {
+    stroke-dasharray: 1;
+    animation: tp-draw 0.9s ease-out;
+  }
+}
+@keyframes tp-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes tp-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}

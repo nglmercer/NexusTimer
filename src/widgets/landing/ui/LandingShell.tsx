@@ -23,7 +23,7 @@ import AssemblyScene from './AssemblyScene'
 
 const loadMotionFeatures = () => import('../model/motionFeatures').then((mod) => mod.default)
 
-export default function LandingShell({ footer }: { footer: ReactNode }) {
+export default function LandingShell({ footer, preview }: { footer: ReactNode; preview: ReactNode }) {
   const reduce = useMotionPreference()
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -45,7 +45,7 @@ export default function LandingShell({ footer }: { footer: ReactNode }) {
                     <RailFrame>
                       <AssemblyScene key={reduce ? 'static' : 'animated'} />
                       <SectionBand />
-                      <PlatformSection />
+                      <PlatformSection>{preview}</PlatformSection>
                       <SectionBand variant="hatch" />
                       <UnifiedSection />
                       <SectionBand />

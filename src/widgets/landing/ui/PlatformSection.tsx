@@ -1,5 +1,7 @@
 'use client'
 
+import type { ReactNode } from 'react'
+import './timer-preview.css'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { BluetoothGlyph, BookGlyph, LineChartGlyph } from '@/components/ui/glyph-icons'
@@ -10,7 +12,7 @@ import CornerHandles from './CornerHandles'
 import ScrollTiltFrame from './ScrollTiltFrame'
 import SpotlightCard from './SpotlightCard'
 
-export default function PlatformSection() {
+export default function PlatformSection({ children }: { children: ReactNode }) {
   const t = useTranslations('LandingPage')
 
   const features = [
@@ -20,7 +22,7 @@ export default function PlatformSection() {
   ]
 
   return (
-    <section className="lp-section">
+    <section id="timer-preview" className="lp-section">
       <div className="mx-auto max-w-3xl text-center">
         <h2 className="lp-title">
           <SplitReveal segments={[{ text: t('cross-platform.title') }]} onView />
@@ -31,18 +33,7 @@ export default function PlatformSection() {
       </div>
 
       <div className="relative mt-10 md:mt-14 md:px-10">
-        <ScrollTiltFrame>
-          <div className="overflow-hidden rounded-[16px] border border-border">
-            <Image
-              src="/landing/desk2.webp"
-              alt={t('cross-platform.title')}
-              width={2558}
-              height={1331}
-              unoptimized
-              className="block h-auto w-full"
-            />
-          </div>
-        </ScrollTiltFrame>
+        <ScrollTiltFrame>{children}</ScrollTiltFrame>
 
         <div className="my-8 flex flex-col items-center justify-center gap-4 text-center sm:flex-row">
           <p className="text-base text-muted-foreground">{t('cross-platform.android-note')}</p>

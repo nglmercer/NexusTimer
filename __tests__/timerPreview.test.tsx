@@ -1,0 +1,84 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { timerPreviewData } from '@/widgets/landing/lib/timerPreview'
+import TimerPreview from '@/widgets/landing/ui/TimerPreview'
+
+const data = timerPreviewData((key) => key.split('.').at(-1)!)
+let intersection: (ratio: number) => void
+
+function setup(reduce = false) {
+  vi.useFakeTimers()
+  vi.stubGlobal('matchMedia', () => ({ matches: reduce, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(callback: (entries: { intersectionRatio: number }[]) => void) {
+        intersection = (ratio) => callback([{ intersectionRatio: ratio }])
+      }
+      observe() {}
+      disconnect() {}
+    }
+  )
+  render(<TimerPreview {...data} />)
+}
+
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
+
+const advance = () =>
+  act(() => {
+    vi.advanceTimersByTime(7000)
+  })
+const current = () => screen.getByRole('button', { pressed: true }).getAttribute('aria-label')
+
+it('keeps the projected scramble, result, and rolling averages consistent for each profile', () => {
+  for (const profile of data.profiles) {
+    expect(profile.faces.map((face) => face.length)).toEqual([9, 9, 9])
+    expect(profile.best).toBe((Math.min(...profile.times) / 100).toFixed(2))
+    for (const row of profile.recent) {
+      const times = profile.times.slice(0, row.number)
+      const trimmed = (n: number) => {
+        const sorted = times.slice(-n).sort((a, b) => a - b)
+        const total = sorted.slice(1, -1).reduce((a, b) => a + b, 0)
+        return (Math.round(total / (n - 2)) / 100).toFixed(2)
+      }
+      expect(row.time).toBe((times.at(-1)! / 100).toFixed(2))
+      expect(row.ao5).toBe(trimmed(5))
+      expect(row.ao12).toBe(trimmed(12))
+    }
+  }
+})
+
+it('rotates only while visible, pauses on selection and resumes on request', () => {
+  setup()
+  advance()
+  expect(current()).toBe('Luna')
+  intersection(1)
+  advance()
+  expect(current()).toBe('Kai')
+  intersection(0)
+  advance()
+  expect(current()).toBe('Kai')
+  intersection(1)
+  fireEvent.click(screen.getByRole('button', { name: 'Mika' }))
+  advance()
+  expect(current()).toBe('Mika')
+  expect(screen.getByText(data.profiles[2].scramble)).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'play' }))
+  intersection(1)
+  advance()
+  expect(current()).toBe('Luna')
+  fireEvent.click(screen.getByRole('button', { name: 'pause' }))
+  advance()
+  expect(current()).toBe('Luna')
+})
+
+it('allows manual selection without autoplay when reduced motion is enabled', () => {
+  setup(true)
+  expect(screen.getAllByRole('button')).toHaveLength(3)
+  fireEvent.click(screen.getByRole('button', { name: 'Kai' }))
+  advance()
+  expect(current()).toBe('Kai')
+})

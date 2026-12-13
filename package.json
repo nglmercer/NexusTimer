@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "preview:html": "tsx scripts/export-timer-preview.tsx",
     "build": "next build && node scripts/flatten-segment-files.mjs && node scripts/export-default-locale.mjs",
     "start": "next start",
     "test": "vitest run",
