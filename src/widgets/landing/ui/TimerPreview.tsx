@@ -1,145 +1,42 @@
 'use client'
 
-import { useEffect, useId, useRef, useState } from 'react'
-import {
-  BookGlyph,
-  CubeGlyph,
-  DumbbellGlyph,
-  Grid3Glyph,
-  LineChartGlyph,
-  ListOrderedGlyph,
-  MessagesGlyph,
-  PauseGlyph,
-  PlayGlyph,
-  SettingsGlyph,
-  TimerGlyph,
-  UsersGlyph
-} from '@/components/ui/glyph-icons'
-import { BrandMark } from '@/widgets/sidebar/ui/brand-mark'
+import { useEffect, useRef, useState } from 'react'
+import { PauseGlyph, PlayGlyph, RepeatGlyph } from '@/components/ui/glyph-icons'
 import type { TimerPreviewData, TimerProfile } from '../lib/timerPreview'
 import { useMotionPreference } from '../model/useLandingMotion'
+import TimerPreviewCube from './TimerPreviewCube'
 
-type Labels = TimerPreviewData['labels']
-
-const menu = [
-  [
-    'platform',
-    [
-      ['timer', TimerGlyph],
-      ['solves', ListOrderedGlyph],
-      ['statistics', LineChartGlyph],
-      ['cubes', CubeGlyph],
-      ['settings', SettingsGlyph]
-    ]
-  ],
-  [
-    'training',
-    [
-      ['trainer', DumbbellGlyph],
-      ['algorithms', BookGlyph]
-    ]
-  ],
-  [
-    'community',
-    [
-      ['friends', UsersGlyph],
-      ['messages', MessagesGlyph]
-    ]
-  ]
-] as const
-
-function Sidebar({ labels }: { labels: Labels }) {
-  return (
-    <div className="tp-menu" aria-hidden>
-      {menu.map(([group, items]) => (
-        <div key={group}>
-          <div className="tp-caption">{labels[group]}</div>
-          {items.map(([item, Icon]) => (
-            <div className="tp-item" key={item} data-active={item === 'timer'}>
-              <Icon size={16} />
-              <span>{labels[item]}</span>
-            </div>
-          ))}
-        </div>
-      ))}
-    </div>
-  )
-}
-
-// Project each sticker of the actual scramble onto the upper, front and right faces.
-const planes = ['matrix(1 .48 -1 .48 100 4)', 'matrix(1 .48 0 1 10 47.2)', 'matrix(1 -.48 0 1 100 90.4)']
-const colors: Record<string, string> = {
-  W: '#fcfdff',
-  Y: '#ffdc32',
-  B: '#357dff',
-  R: '#ff404e',
-  G: '#15ca83',
-  O: '#ff8d24'
-}
-
-function ScrambledCube({ faces }: Pick<TimerProfile, 'faces'>) {
-  return (
-    <svg className="tp-cube" viewBox="0 0 200 186" aria-hidden>
-      {faces.map((face, i) => (
-        <g key={i} transform={planes[i]}>
-          <rect width="90" height="90" fill="#111a2d" stroke="#111a2d" strokeWidth="3" rx="4" />
-          {face.map((color, j) => (
-            <rect
-              key={j}
-              x={(j % 3) * 30 + 1.2}
-              y={Math.floor(j / 3) * 30 + 1.2}
-              width="27.6"
-              height="27.6"
-              rx="4"
-              fill={colors[color]}
-              stroke="#ffffff50"
-              strokeWidth=".9"
-            />
-          ))}
-          <rect width="90" height="90" rx="4" fill={['#ffffff0c', '#00051b0a', '#00143538'][i]} />
-        </g>
-      ))}
-    </svg>
-  )
-}
-
-function SolveHistory({ profile, labels }: { profile: TimerProfile; labels: Labels }) {
-  const gradient = useId()
+function SessionRail({ profile }: { profile: TimerProfile }) {
   const { times, recent } = profile
-  const max = Math.max(...times)
-  const range = max - Math.min(...times) || 1
-  const points = times.map((time, i) => [(i * 240) / (times.length - 1), 10 + ((max - time) * 56) / range])
+  const latest = recent[0]
+  const min = Math.min(...times)
+  const range = Math.max(...times) - min || 1
   return (
     <div className="tp-history">
-      <div className="tp-heading">
-        <LineChartGlyph size={17} />
-        {labels.session}
-        <span>{times.length}</span>
+      <div className="tp-stats">
+        <span />
+        <span>Current</span>
+        <span>Best</span>
+        <span>Single</span>
+        <span>{latest.time}</span>
+        <b>{profile.best}</b>
+        <span>Ao5</span>
+        <span>{latest.ao5}</span>
+        <b>{profile.best5}</b>
+        <span>Ao12</span>
+        <span>{latest.ao12}</span>
+        <b>{profile.best12}</b>
       </div>
-      <svg className="tp-plot" viewBox="-6 0 252 82" aria-hidden>
-        <defs>
-          <linearGradient id={gradient} x2="0" y2="1">
-            <stop stopColor="currentColor" stopOpacity=".3" />
-            <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path d="M0 10H240M0 38H240M0 66H240" stroke="var(--tp-line)" strokeDasharray="4 4" />
-        <polygon points={'0,81 ' + points.join(' ') + ' 240,81'} fill={'url(#' + gradient + ')'} />
-        <polyline
-          points={points.join(' ')}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.6"
-          strokeLinejoin="round"
-          pathLength="1"
-        />
-        <circle cx="240" cy={points.at(-1)![1]} r="4" fill="currentColor" stroke="var(--tp-panel)" strokeWidth="1.5" />
-      </svg>
+      <div className="tp-chart" aria-hidden>
+        {times.map((time, i) => (
+          <i key={i} style={{ height: 14 + (80 * (time - min)) / range + '%' }} />
+        ))}
+      </div>
       <table>
         <thead>
           <tr>
             <th>#</th>
-            <th>{labels.time}</th>
+            <th>Time</th>
             <th>Ao5</th>
             <th>Ao12</th>
           </tr>
@@ -159,64 +56,80 @@ function SolveHistory({ profile, labels }: { profile: TimerProfile; labels: Labe
   )
 }
 
-function TimerScene({ profile, labels }: { profile: TimerProfile; labels: Labels }) {
+function ProfileOverlay({ profile }: { profile: TimerProfile }) {
   const latest = profile.recent[0]
   const [seconds, fraction] = latest.time.split('.')
+  const delta = profile.times.at(-1)! - profile.times.at(-2)!
   return (
-    <div className="tp-stage">
-      <div className="tp-scramble">
-        <div className="tp-caption">{labels.scramble}</div>
-        <div>{profile.scramble}</div>
-      </div>
+    <>
+      <div className="tp-name">{profile.model}</div>
+      <div className="tp-connected">{profile.model}</div>
+      <img className="tp-avatar" src={profile.avatar} alt="" />
       <div className="tp-result">
-        <ScrambledCube faces={profile.faces} />
         <div className="tp-time">
           {seconds}
           <span>.{fraction}</span>
         </div>
-        <div className="tp-model">
-          <Grid3Glyph size={15} />
-          {profile.model}
-          <span>·</span>
-          {profile.method}
+        <div className="tp-splits">
+          {profile.turns} moves　{(profile.turns / Number(latest.time)).toFixed(2)} TPS　{profile.method}
         </div>
       </div>
-      <div className="tp-metrics">
-        {[
-          [labels.best, profile.best],
-          ['Ao5', latest.ao5],
-          ['Ao12', latest.ao12]
-        ].map(([title, value]) => (
-          <div key={title}>
-            <span>{title}</span>
-            <strong>{value}</strong>
-          </div>
-        ))}
+      <div className="tp-device">{profile.model}</div>
+      <div className="tp-summary">
+        <div>
+          Deviation<b>{profile.deviation}</b>
+        </div>
+        <div>
+          Average<b>{profile.mean}</b>
+        </div>
+        <div>
+          Best<b>{profile.best}</b>
+        </div>
+        <div>
+          Counter<b>{profile.times.length}</b>
+        </div>
       </div>
-    </div>
+      <div
+        className="tp-averages"
+        data-improved={delta < 0}
+        data-difference={'(' + (delta > 0 ? '+' : '') + (delta / 100).toFixed(2) + ')'}
+      >
+        <div>
+          Ao5<b>{latest.ao5}</b>
+        </div>
+        <div>
+          Ao12<b>{latest.ao12}</b>
+        </div>
+        <div>
+          Best Ao5<b>{profile.best5}</b>
+        </div>
+        <div>
+          Best Ao12<b>{profile.best12}</b>
+        </div>
+      </div>
+      <SessionRail profile={profile} />
+    </>
   )
 }
 
-export default function TimerPreview({ profiles, labels }: TimerPreviewData) {
+export default function TimerPreview({ profiles, labels, initial, moves }: TimerPreviewData) {
   const root = useRef<HTMLDivElement>(null)
   const reduced = useMotionPreference()
   const [selected, select] = useState(0)
+  const [cycle, setCycle] = useState(false)
+  const [tick, setTick] = useState(0)
+  const [visible, setVisible] = useState(false)
   const [paused, setPaused] = useState(false)
   const profile = profiles[selected]
+  const step = moves.length - Math.abs(moves.length - tick)
 
   useEffect(() => {
-    if (reduced || paused || !root.current) return
-    let interval: number | undefined
-    let visible = false
-    const update = () => {
-      window.clearInterval(interval)
-      if (visible && !document.hidden) {
-        interval = window.setInterval(() => select((index) => (index + 1) % profiles.length), 7000)
-      }
-    }
+    if (!root.current) return
+    let inside = false
+    const update = () => setVisible(inside && !document.hidden)
     const observer = new IntersectionObserver(
       ([entry]) => {
-        visible = entry.intersectionRatio >= 0.3
+        inside = entry.intersectionRatio >= 0.3
         update()
       },
       { threshold: 0.3 }
@@ -225,12 +138,24 @@ export default function TimerPreview({ profiles, labels }: TimerPreviewData) {
     document.addEventListener('visibilitychange', update)
     return () => {
       observer.disconnect()
-      window.clearInterval(interval)
       document.removeEventListener('visibilitychange', update)
     }
-  }, [profiles.length, reduced, paused])
+  }, [])
+
+  useEffect(() => {
+    if (!visible || reduced || paused) return
+    const id = window.setInterval(() => setTick((i) => (i + 1) % (2 * moves.length)), 1000)
+    return () => window.clearInterval(id)
+  }, [visible, reduced, paused, moves.length, selected])
+
+  useEffect(() => {
+    if (!cycle || !visible || reduced || paused) return
+    const id = window.setInterval(() => select((i) => (i + 1) % profiles.length), 7000)
+    return () => window.clearInterval(id)
+  }, [cycle, visible, reduced, paused, profiles.length])
 
   const playback = paused ? labels.play : labels.pause
+  const latest = profile.recent[0]
   return (
     <div
       className="timer-preview"
@@ -239,43 +164,67 @@ export default function TimerPreview({ profiles, labels }: TimerPreviewData) {
       role="group"
       aria-label={labels.preview + ' · NexusTimer · ' + labels.timer}
     >
-      <div className="tp-toolbar">
-        <div className="tp-brand" aria-hidden>
-          <BrandMark />
-          <strong>NEXUSTIMER</strong>
-        </div>
-        <div className="tp-event">
-          <Grid3Glyph size={18} />
-          3×3 <span className="tp-caption">{labels.preview}</span>
-        </div>
-        <div className="tp-profiles" role="group" aria-label={labels.profile}>
-          {profiles.map(({ name, avatar }, index) => (
-            <button
-              type="button"
-              key={name}
-              aria-pressed={selected === index}
-              aria-label={name}
-              title={name}
-              onClick={() => {
-                select(index)
-                setPaused(true)
-              }}
-            >
-              <img width="28" height="28" src={avatar} alt="" />
-              <span>{name}</span>
-            </button>
-          ))}
-          {!reduced && (
-            <button type="button" aria-label={playback} title={playback} onClick={() => setPaused(!paused)}>
-              {paused ? <PlayGlyph size={17} /> : <PauseGlyph size={17} />}
-            </button>
-          )}
+      <div className="tp-viewport">
+        <div className="tp-screen">
+          {/* The supplied capture is the fixed artwork, including its wallpaper and navigation. */}
+          <div
+            className="tp-art"
+            role="img"
+            aria-label={profile.model + ' · ' + labels.time + ' ' + latest.time + ' · ' + moves.join(' ')}
+          />
+          {!profile.original && <ProfileOverlay profile={profile} />}
+          <TimerPreviewCube initial={initial} moves={moves} step={step} visible={visible && !reduced} />
         </div>
       </div>
-      <div className="tp-body">
-        <Sidebar labels={labels} />
-        <TimerScene key={profile.name} profile={profile} labels={labels} />
-        <SolveHistory key={'history-' + profile.name} profile={profile} labels={labels} />
+      <div className="tp-mobile-summary">
+        <span>
+          {labels.best} <b>{profile.best}</b>
+        </span>
+        <span>
+          Ao5 <b>{latest.ao5}</b>
+        </span>
+        <span>
+          Ao12 <b>{profile.displayAo12}</b>
+        </span>
+      </div>
+      <div className="tp-profiles" role="group" aria-label={labels.profile}>
+        {profiles.map(({ name, avatar }, index) => (
+          <button
+            type="button"
+            key={name}
+            aria-pressed={selected === index}
+            aria-label={name}
+            title={name}
+            onClick={() => {
+              select(index)
+              setTick(0)
+              setCycle(false)
+            }}
+          >
+            <img width="26" height="26" src={avatar} alt="" />
+            <span>{name}</span>
+          </button>
+        ))}
+        {!reduced && (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={cycle}
+            title={labels.loop}
+            aria-label={labels.loop}
+            onClick={() => {
+              setCycle(!cycle)
+              setPaused(false)
+            }}
+          >
+            <RepeatGlyph size={18} />
+          </button>
+        )}
+        {!reduced && (
+          <button type="button" aria-label={playback} title={playback} onClick={() => setPaused(!paused)}>
+            {paused ? <PlayGlyph size={16} /> : <PauseGlyph size={16} />}
+          </button>
+        )}
       </div>
     </div>
   )

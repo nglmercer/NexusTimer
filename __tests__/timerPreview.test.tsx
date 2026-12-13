@@ -1,3 +1,4 @@
+import { CubeEngine } from 'cube-state-engine'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { timerPreviewData } from '@/widgets/landing/lib/timerPreview'
 import TimerPreview from '@/widgets/landing/ui/TimerPreview'
@@ -12,7 +13,7 @@ function setup(reduce = false) {
     'IntersectionObserver',
     class {
       constructor(callback: (entries: { intersectionRatio: number }[]) => void) {
-        intersection = (ratio) => callback([{ intersectionRatio: ratio }])
+        intersection = (ratio) => act(() => callback([{ intersectionRatio: ratio }]))
       }
       observe() {}
       disconnect() {}
@@ -33,9 +34,19 @@ const advance = () =>
   })
 const current = () => screen.getByRole('button', { pressed: true }).getAttribute('aria-label')
 
-it('keeps the projected scramble, result, and rolling averages consistent for each profile', () => {
+it('starts with the three visible faces in desk2 and reaches the pictured net in six turns', () => {
+  const engine = new CubeEngine(data.initial)
+  const { UPPER, FRONT, RIGHT } = engine.state()
+  expect([UPPER, FRONT, RIGHT].map((face) => face.flat().join(''))).toEqual(['OOOBWBBWG', 'YGYWGYYRW', 'ROBORYRRR'])
+  engine.applyMoves(data.moves.join(' '))
+  const state = engine.state()
+  expect(
+    [state.UPPER, state.RIGHT, state.FRONT, state.DOWN, state.LEFT, state.BACK].map((face) => face.flat().join(''))
+  ).toEqual(['WOOBWBWBR', 'BOBWRYGRW', 'BWYOGGGYY', 'YORGYYORB', 'RRRROGGYO', 'YWGBBGOWW'])
+})
+
+it('keeps the result and rolling averages consistent for each profile', () => {
   for (const profile of data.profiles) {
-    expect(profile.faces.map((face) => face.length)).toEqual([9, 9, 9])
     expect(profile.best).toBe((Math.min(...profile.times) / 100).toFixed(2))
     for (const row of profile.recent) {
       const times = profile.times.slice(0, row.number)
@@ -51,11 +62,14 @@ it('keeps the projected scramble, result, and rolling averages consistent for ea
   }
 })
 
-it('rotates only while visible, pauses on selection and resumes on request', () => {
+it('pins the original until cycling is requested, then stops on manual selection', () => {
   setup()
   advance()
   expect(current()).toBe('Luna')
   intersection(1)
+  advance()
+  expect(current()).toBe('Luna')
+  fireEvent.click(screen.getByRole('switch'))
   advance()
   expect(current()).toBe('Kai')
   intersection(0)
@@ -65,14 +79,16 @@ it('rotates only while visible, pauses on selection and resumes on request', () 
   fireEvent.click(screen.getByRole('button', { name: 'Mika' }))
   advance()
   expect(current()).toBe('Mika')
-  expect(screen.getByText(data.profiles[2].scramble)).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: 'play' }))
-  intersection(1)
+  expect(screen.getAllByText(data.profiles[2].model).length).toBeGreaterThan(0)
+  fireEvent.click(screen.getByRole('switch'))
   advance()
   expect(current()).toBe('Luna')
   fireEvent.click(screen.getByRole('button', { name: 'pause' }))
   advance()
   expect(current()).toBe('Luna')
+  fireEvent.click(screen.getByRole('button', { name: 'play' }))
+  advance()
+  expect(current()).toBe('Kai')
 })
 
 it('allows manual selection without autoplay when reduced motion is enabled', () => {

@@ -13,7 +13,11 @@ if (!locales.some((item) => item === locale)) throw new Error('Expected one of '
 const messages = (code: string) => JSON.parse(readFileSync(`messages/${code}.json`, 'utf8'))
 const t = createTranslator({ locale, messages: toMerged(messages('en'), messages(locale)) })
 const data = timerPreviewData(t)
-const styles = readFileSync('src/widgets/landing/ui/timer-preview.css', 'utf8')
+const capture = readFileSync('public/landing/desk2.webp').toString('base64')
+const styles = readFileSync('src/widgets/landing/ui/timer-preview.css', 'utf8').replace(
+  '/landing/desk2.webp',
+  'data:image/webp;base64,' + capture
+)
 const markup = renderToString(<TimerPreview {...data} />)
 const toggle = renderToString(
   <button id="theme" aria-label={t('Index.Settings-menu.theme')}>
